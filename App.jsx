@@ -19,8 +19,8 @@ function Ring({ value, text }) {
 const LISTS = {
   Today: [['task', 'Tasks and timeline', 'title date:date time:time priority:Normal|High']],
   Plans: [['goal', 'Goals', 'title term:Short|Long progress:number'], ['event', 'Trips and events', 'title date:date'], ['habit', 'Habits', 'title']],
-  Health: [['sleep', 'Sleep', 'date:date bedtime:time wake:time quality:Good|Okay|Poor'], ['activity', 'Steps and exercise', 'date:date steps:number minutes:number'], ['mood', 'Mood', 'date:date mood:😊|🙂|😐|😔|😤'], ['supp', 'Supplements and medicine', 'title time:time']],
-  Money: [['money', 'Transactions', 'title amount:number type:Expense|Income category:Food|Travel|Bills|Shopping|Other date:date'], ['jar', 'Savings jars', 'title goal:number saved:number target:date']],
+  Health: [['activity', 'Exercise log', 'date:date type:Walk|Run|Yoga|Gym|Other minutes:number'], ['supp', 'Supplements and medicine', 'title time:time']],
+  Money: [['money', 'Transactions', 'title amount:number type:Expense|Income category:Food|Travel|Bills|Shopping|Other date:date'], ['jar', 'Create or edit jars', 'title goal:number saved:number target:date']],
   Family: [['person', 'Birthdays and anniversaries', 'title date:date occasion:Birthday|Anniversary']],
   Library: [['book', 'Bookshelf', 'title page:number pages:number'], ['resource', 'Saved resources', 'title link:url']],
   Journal: [['entry', 'Journal', 'date:date title mood:😊|🙂|😐|😔|😤 reflection gratitude']]
@@ -49,7 +49,7 @@ function List({ kind, title, spec, rows, save, remove, celebrate }) {
       <div className="grow"><b>{d.title || d.mood || d.date}</b>
         <small>{fields.filter(([n]) => n !== 'title' && d[n]).map(([n]) => `${n}: ${d[n]}`).join(', ')} {kind === 'sleep' && sleepHours(d)} {kind === 'person' && `(in ${daysUntil(d.date)} days)`}</small>
         {(kind === 'goal' || kind === 'book') && <progress value={kind === 'goal' ? +d.progress : +d.page} max={kind === 'goal' ? 100 : +d.pages || 1} />}
-        {kind === 'jar' && <Jar d={d} add={v => save(kind, { ...d, saved: Math.max(0, +d.saved + v) }, r.id)} />}
+        
       </div>
       <button className="ghost" onClick={() => { setForm({ ...blank(), ...d }); setId(r.id) }}>Edit</button>
       <button className="ghost" onClick={() => remove(r.id)}>Delete</button>
@@ -81,8 +81,8 @@ function Water({ rows, save }) {
     save('water', { date: day(), glasses: Math.max(0, g) }, row?.id)
     if (g > n) { const k = Date.now() * 3; setDrops(a => [...a, k, k + 1, k + 2]); setTimeout(() => setDrops(a => a.filter(i => i < k)), 1000); c.start({ scale: [1, 1.1, .95, 1], transition: { duration: .5 } }) }
   }
-  return <section className="card"><h2>💧 Water</h2><motion.div animate={c} className="jar bottle"><motion.div animate={{ height: Math.min(100, n / goal * 100) + '%' }} transition={{ type: 'spring', stiffness: 50 }} /><span>{n >= goal ? '😄' : n ? '🙂' : '😴'} {n}/{goal}</span>{drops.map(k => <motion.em key={k} className="coin" initial={{ y: -40, x: (k % 3 - 1) * 14, opacity: 1 }} animate={{ y: 130, opacity: [1, 1, 0] }} transition={{ duration: .8 }}>💧</motion.em>)}</motion.div>
-    <p>{Math.max(0, goal - n)} glasses to go</p><div className="chips"><button onClick={() => set(n + 1)}>Add glass</button><button onClick={() => set(n + 2)}>Add bottle</button><button onClick={() => set(n - 1)}>Remove glass</button></div></section>
+  return <section className="card"><h2>💧 Water</h2><motion.div animate={c} className="jar bottle"><motion.div animate={{ height: Math.min(100, n / goal * 100) + '%' }} transition={{ type: 'spring', stiffness: 50 }} /><span>{n >= goal ? '😄' : n ? '🙂' : '😴'} {n}/{goal}</span>{n > 0 && <em className="fish">🐟</em>}{drops.map(k => <motion.em key={k} className="coin" initial={{ y: -40, x: (k % 3 - 1) * 14, opacity: 1 }} animate={{ y: 130, opacity: [1, 1, 0] }} transition={{ duration: .8 }}>💧</motion.em>)}</motion.div>
+    <p>{Math.max(0, goal - n)} glasses to go</p><div className="chips"><button onClick={() => set(n + 1)}>Add glass</button><button onClick={() => set(n + 2)}>Add bottle</button><button onClick={() => set(n - 1)}>Remove glass</button></div><WeekBars rows={rows} kind="water" field="glasses" color="#5aaef0" unit="glasses" /></section>
 }
 
 function Money({ rows }) {
@@ -109,7 +109,7 @@ function Focus({ rows, save }) {
   const all = rows.filter(r => r.kind === 'focus'), week = all.filter(r => r.data.date >= day(new Date(Date.now() - 6 * 864e5)))
   return <section className="card"><h2>🌻 Focus garden</h2><p className="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</p>
     <button onClick={() => setEnd(end ? null : Date.now() + left * 1000)}>{end ? 'Pause' : left < 1500 ? 'Resume' : 'Start focus'}</button>
-    <div className="garden">{all.map((r, i) => <motion.span key={r.id} className="sway" initial={{ scale: 0 }} animate={{ scale: 1 }}>{['🌷', '🌸', '🌼', '🌻'][i % 4]}</motion.span>)}</div>
+    <div className="garden">{!all.length && <small>Finish a 25 minute session to plant your first flower 🌱</small>}{all.map((r, i) => <motion.span key={r.id} className="sway" initial={{ scale: 0 }} animate={{ scale: 1 }}>{['🌷', '🌸', '🌼', '🌻'][i % 4]}</motion.span>)}</div>
     <p>{week.length * 25} focus minutes in the last 7 days</p></section>
 }
 
@@ -146,6 +146,69 @@ function Shelf({ rows }) {
   if (!bs.length) return null
   const col = ['#ffb3b3', '#b3d9ff', '#b8f0cf', '#e0c8ff', '#ffe3a3']
   return <section className="card"><h2>🗄️ Bookshelf</h2><div className="shelf">{bs.map((r, i) => <motion.div key={r.id} className="spine" style={{ background: col[i % 5], height: 90 + Math.min(60, (+r.data.pages || 100) / 10) }} whileHover={{ y: -12, rotate: -4 }} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * .08 }}><span>{r.data.title}</span><i style={{ height: Math.round(+r.data.page / (+r.data.pages || 1) * 100) + '%' }} /></motion.div>)}</div></section>
+}
+const MOODS = ['😊', '🙂', '😐', '😔', '😤']
+function JarsView({ rows, save }) {
+  const jars = rows.filter(r => r.kind === 'jar')
+  const [sel, setSel] = useState(null), [v, setV] = useState(''), [coins, setCoins] = useState([]), c = useAnimation()
+  const r = jars.find(j => j.id === sel) || jars[0]
+  if (!r) return <section className="card"><h2>🫙 My savings jars</h2><p className="muted">Create your first jar below, then watch it fill.</p></section>
+  const d = r.data, pct = Math.min(100, Math.round((+d.saved / +d.goal) * 100) || 0)
+  const add = x => {
+    if (!x) return
+    save('jar', { ...d, saved: Math.max(0, +d.saved + x) }, r.id)
+    if (x > 0) { const ks = [0, 1, 2].map(i => Date.now() * 3 + i); setCoins(a => [...a, ...ks]); setTimeout(() => setCoins(a => a.filter(i => !ks.includes(i))), 1800) }
+    c.start({ rotate: [0, -5, 5, -2, 0], transition: { duration: .5, delay: x > 0 ? .8 : 0 } })
+  }
+  return <section className="card"><h2>🫙 My savings jars</h2>
+    <div className="chips">{jars.map(j => <button key={j.id} className={j.id === r.id ? 'tab on' : 'tab'} onClick={() => setSel(j.id)}>{j.data.title}</button>)}</div>
+    <div className="jarwrap">{coins.map((k, i) => <motion.em key={k} className="coin2" initial={{ y: -70, opacity: 0 }} animate={{ y: [-70, 30, 120], opacity: [0, 1, 1, 0], rotate: 360 }} transition={{ duration: 1, delay: (i % 3) * .2 }}>🪙</motion.em>)}
+      <div className="lid" /><motion.div animate={c} className="jar big"><motion.div animate={{ height: pct + '%' }} transition={{ type: 'spring', stiffness: 50 }} /><span>{pct >= 100 ? '🎉' : pct + '%'}</span></motion.div></div>
+    <p className="center"><b>{d.title}: ₹{+d.saved || 0} of ₹{+d.goal}, ₹{Math.max(0, d.goal - d.saved)} to go{d.target ? `, by ${d.target}` : ''}</b></p>
+    <div className="chips center">{[25, 100, 400].map(n => <button key={n} onClick={() => add(n)}>+₹{n}</button>)}</div>
+    <div className="chips center" style={{ marginTop: 8 }}><input type="number" min="1" placeholder="Amount" value={v} onChange={e => setV(e.target.value)} /><button onClick={() => { add(Math.abs(+v)); setV('') }}>Add</button><button onClick={() => { add(-Math.abs(+v)); setV('') }}>Withdraw</button></div></section>
+}
+function WeekBars({ rows, kind, field, scale = 1, color, unit }) {
+  const data = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5), r = rows.find(x => x.kind === kind && x.data.date === day(d)); return { d: d.toLocaleDateString('en-IN', { weekday: 'short' }), v: +((+r?.data[field] || 0) * scale).toFixed(1) } })
+  const avg = data.reduce((t, x) => t + x.v, 0) / 7
+  return <div className="wb"><small>{avg ? `Last 7 days: ${avg.toFixed(1)} ${unit} per day on average` : 'Your last 7 days will show here'}</small><ResponsiveContainer width="100%" height={110}><BarChart data={data}><XAxis dataKey="d" fontSize={11} tickLine={false} axisLine={false} /><Tooltip /><Bar dataKey="v" name={unit} fill={color} radius={6} /></BarChart></ResponsiveContainer></div>
+}
+function MoodYear({ rows, save }) {
+  const [pick, setPick] = useState(null)
+  const y = new Date().getFullYear(), m = {}, ids = {}
+  rows.forEach(r => { if (r.kind === 'entry' && r.data.mood) m[r.data.date] = r.data.mood })
+  rows.forEach(r => { if (r.kind === 'mood') { m[r.data.date] = r.data.mood; ids[r.data.date] = r.id } })
+  const setM = (k, e) => save('mood', { date: k, mood: e }, ids[k])
+  const Row = ({ k, after }) => <div className="chips center">{MOODS.map(e => <motion.button key={e} className="moodb" whileTap={{ scale: 1.35, rotate: 12 }} style={{ fontSize: 28, outline: m[k] === e ? '3px solid #4fae8f' : 'none' }} onClick={() => { setM(k, e); after?.() }}>{e}</motion.button>)}</div>
+  return <section className="card"><h2>😊 How do you feel today?</h2><Row k={day()} />
+    <h2 style={{ marginTop: 18 }}>🗓️ {y} mood calendar</h2><small>Tap any day to set its mood.</small>
+    <div className="scroll"><div>{Array.from({ length: 12 }, (_, mo) => <div className="myrow" key={mo}><b>{new Date(y, mo, 1).toLocaleDateString('en-IN', { month: 'short' })}</b>{Array.from({ length: 31 }, (_, di) => { const dt = new Date(y, mo, di + 1); if (dt.getMonth() !== mo) return <i key={di} className="empty" />; const k = day(dt); return <motion.button key={di} className={'px' + (k === day() ? ' now' : '')} whileTap={{ scale: 1.5 }} onClick={() => setPick(k)} title={k}>{m[k] || <small>{di + 1}</small>}</motion.button> })}</div>)}</div></div>
+    {pick && <div><small>Mood for {pick}:</small><Row k={pick} after={() => setPick(null)} /></div>}
+    <p className="center">{MOODS.map(e => `${e} ${Object.values(m).filter(x => x === e).length}`).join('   ')}</p></section>
+}
+function TodayJournal({ rows, save }) {
+  const r = rows.find(x => x.kind === 'entry' && x.data.date === day())
+  const [f, setF] = useState({ mood: '', gratitude: '', reflection: '' }), [ok, setOk] = useState(false)
+  useEffect(() => { if (r) setF({ mood: r.data.mood || '', gratitude: r.data.gratitude || '', reflection: r.data.reflection || '' }) }, [r?.id])
+  let streak = 0
+  for (let i = 0; i < 365; i++) { if (rows.some(x => x.kind === 'entry' && x.data.date === day(new Date(Date.now() - i * 864e5)))) streak++; else if (i > 0) break }
+  return <section className="card"><h2>📔 Today's journal</h2><p><span className="tag">🔥 {streak}-day streak</span></p>
+    <div className="chips">{MOODS.map(e => <motion.button type="button" key={e} className="moodb" whileTap={{ scale: 1.3 }} style={{ fontSize: 26, outline: f.mood === e ? '3px solid #4fae8f' : 'none' }} onClick={() => setF({ ...f, mood: e })}>{e}</motion.button>)}</div>
+    <label>Gratitude<textarea value={f.gratitude} onChange={ev => setF({ ...f, gratitude: ev.target.value })} placeholder="3 things I am grateful for…" /></label>
+    <label>Reflection<textarea value={f.reflection} onChange={ev => setF({ ...f, reflection: ev.target.value })} placeholder="How was my day?" /></label>
+    <div className="chips" style={{ marginTop: 10 }}><button onClick={async () => { await save('entry', { ...(r?.data || {}), date: day(), title: 'Daily journal', ...f }, r?.id); setOk(true); setTimeout(() => setOk(false), 1800) }}>Save today's page</button>{ok && <motion.b initial={{ scale: 0 }} animate={{ scale: 1 }}>✅ Saved!</motion.b>}</div></section>
+}
+function Settings({ user, name, setName, saveName, theme, setTheme, exportData, importData, logout, rows }) {
+  const [saved, setSaved] = useState(false), dark = theme === 'dark', n = k => rows.filter(r => r.kind === k).length
+  const stats = [['✅', rows.filter(r => r.kind === 'task' && r.data.done).length, 'tasks done'], ['🌷', n('focus'), 'flowers'], ['📔', n('entry'), 'journal pages'], ['🫙', n('jar'), 'jars']]
+  const fade = i => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * .08 } })
+  return <>
+    <motion.section className="card prof" {...fade(0)}><motion.div className="avatar" animate={{ rotate: [0, -8, 8, 0] }} transition={{ repeat: Infinity, duration: 4, repeatDelay: 2 }}>{(name || user)[0].toUpperCase()}</motion.div><div><h2 style={{ margin: 0 }}>{name || user.split('@')[0]}</h2><small>{user}</small></div></motion.section>
+    <motion.section className="card" {...fade(1)}><div className="stats">{stats.map(([e, v, l]) => <motion.div key={l} whileHover={{ scale: 1.1 }}><span>{e}</span><b>{v}</b><small>{l}</small></motion.div>)}</div></motion.section>
+    <motion.section className="card" {...fade(2)}><h2>✏️ Your name</h2><div className="chips"><input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" /><button onClick={() => { saveName(); setSaved(true); setTimeout(() => setSaved(false), 1500) }}>{saved ? 'Saved ✅' : 'Save'}</button></div></motion.section>
+    <motion.section className="card" {...fade(3)}><h2>🎨 Look</h2><div className="row2"><span>{dark ? 'Dark mode' : 'Light mode'}</span><button type="button" className={'sw' + (dark ? ' on' : '')} onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label="Toggle dark mode"><motion.i layout transition={{ type: 'spring', stiffness: 500, damping: 30 }}>{dark ? '🌙' : '☀️'}</motion.i></button></div></motion.section>
+    <motion.section className="card" {...fade(4)}><h2>💾 Your data</h2><small>Saved on this phone only. Back it up now and then.</small><div className="chips" style={{ marginTop: 10 }}><button onClick={exportData}>⬇️ Export backup</button><label className="btnlike">⬆️ Import backup<input type="file" accept=".json" hidden onChange={ev => ev.target.files[0] && importData(ev.target.files[0])} /></label></div></motion.section>
+    <motion.section className="card" {...fade(5)}><button className="danger" onClick={logout}>Log out 👋</button></motion.section></>
 }
 function Cakes({ rows }) {
   const ps = rows.filter(r => r.kind === 'person').map(r => r.data).sort((a, b) => daysUntil(a.date) - daysUntil(b.date))
@@ -184,13 +247,13 @@ function Week({ rows }) {
 function StepsHill({ rows, save }) {
   const r = rows.find(x => x.kind === 'steps' && x.data.date === day()), n = +r?.data.steps || 0, goal = 8000, p = Math.min(1, n / goal)
   const add = v => save('steps', { date: day(), steps: Math.max(0, n + v) }, r?.id)
-  return <section className="card"><h2>👟 Steps</h2><div className="rel"><svg viewBox="0 0 300 110"><path d="M0 95Q75 20 150 60T300 25V110H0z" fill="#cdeedd" /></svg><motion.div className="walker" animate={{ left: 6 + p * 80 + '%', top: 62 - p * 40 + '%' }} transition={{ type: 'spring', stiffness: 40 }}>🚶</motion.div></div>
-    <p><b>{n}</b> of {goal} steps{p >= 1 ? ' 🎉 goal reached!' : ''}</p><div className="chips">{[500, 1000, 2000].map(v => <button key={v} onClick={() => add(v)}>+{v}</button>)}<button onClick={() => add(-500)}>-500</button></div></section>
+  return <section className="card"><h2>👟 Steps today</h2><div className="rel"><svg viewBox="0 0 300 110"><path d="M0 95Q75 20 150 60T300 25V110H0z" fill="#cdeedd" /></svg><span className="goalflag">🏁</span><motion.div className="walker" animate={{ left: 6 + p * 80 + '%', top: 62 - p * 40 + '%' }} transition={{ type: 'spring', stiffness: 40 }}>🚶</motion.div></div>
+    <p><b>{n}</b> of {goal} steps{p >= 1 ? ' 🎉 goal reached!' : ''}</p><div className="chips">{[500, 1000, 2000].map(v => <button key={v} onClick={() => add(v)}>+{v}</button>)}<button onClick={() => add(-500)}>-500</button></div><WeekBars rows={rows} kind="steps" field="steps" color="#4fae8f" unit="steps" /></section>
 }
 function SleepDial({ rows, save }) {
   const r = rows.find(x => x.kind === 'dial' && x.data.date === day()), m = +r?.data.minutes || 0
   const add = v => save('dial', { date: day(), minutes: Math.max(0, Math.min(1440, m + v)) }, r?.id)
-  return <section className="card"><h2>🌙 Sleep dial</h2><div className="center"><Ring value={Math.min(1, m / 480)} text={`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`} /></div><p className="center">Goal 8 hours. Set last night's sleep.</p><div className="chips center"><button onClick={() => add(-30)}>-30 min</button><button onClick={() => add(30)}>+30 min</button><button onClick={() => add(60)}>+1 h</button></div></section>
+  return <section className="card"><h2>🌙 Last night's sleep</h2><div className="moonbox"><span className="moon">🌙</span><i className="star s1">⭐</i><i className="star s2">✨</i><i className="star s3">⭐</i><b className="zzz">{m >= 480 ? '😊' : 'z Z z'}</b></div><div className="center"><Ring value={Math.min(1, m / 480)} text={`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`} /></div><p className="center">Goal 8 hours. Set last night's sleep.</p><div className="chips center"><button onClick={() => add(-30)}>-30 min</button><button onClick={() => add(30)}>+30 min</button><button onClick={() => add(60)}>+1 h</button></div><WeekBars rows={rows} kind="dial" field="minutes" scale={1 / 60} color="#9b8cf0" unit="hours" /></section>
 }
 
 function Auth({ onLogin }) {
@@ -244,19 +307,15 @@ export default function App() {
       {error && <p className="card" role="alert">{error}</p>}{loading && <p>Loading your planner…</p>}
       {tab === 'Today' ? <motion.header className="hero today" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}><div><h1>{h < 12 ? '🌅' : h < 17 ? '☀️' : '🌙'} Good {h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}{`, ${name || user.split('@')[0]}`}</h1><p>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p><p className="tag">{done} of {today.length} tasks done{today.length > 0 && done === today.length ? ' 🎉' : ''}</p></div><Ring value={today.length ? done / today.length : 0} /></motion.header>
         : <motion.header key={tab} className="hero" style={{ background: META[tab][2] }} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}><span className="bob">{META[tab][0]}</span><div><h1>{tab}</h1><p>{META[tab][1]}</p></div></motion.header>}
-      {tab === 'Health' && <><Water rows={rows} save={save} /><StepsHill rows={rows} save={save} /><SleepDial rows={rows} save={save} /></>}
+      {tab === 'Health' && <><Water rows={rows} save={save} /><StepsHill rows={rows} save={save} /><SleepDial rows={rows} save={save} /><MoodYear rows={rows} save={save} /></>}
       {tab === 'Today' && <><Scene done={done} total={today.length} /><Timeline rows={rows} save={save} /></>}
       {tab === 'Plans' && <><Mountain rows={rows} /><Postcards rows={rows} /><Week rows={rows} /></>}
       {tab === 'Family' && <Cakes rows={rows} />}
       {tab === 'Library' && <><Reading rows={rows} save={save} /><Shelf rows={rows} /></>}
-      {tab === 'Journal' && <Pixels rows={rows} />}
-      {tab === 'Money' && <Money rows={rows} />}
+      {tab === 'Journal' && <TodayJournal rows={rows} save={save} />}
+      {tab === 'Money' && <><Money rows={rows} /><JarsView rows={rows} save={save} /></>}
       <div hidden={tab !== 'Journal'}><Focus rows={rows} save={save} /></div>
       {(LISTS[tab] || []).map(([k, t, s]) => <List key={k} kind={k} title={t} spec={s} rows={rows} save={save} remove={remove} celebrate={() => setBoom(b => b + 1)} />)}
-      {tab === 'Settings' && <section className="card"><h2>Settings</h2><p>{user}</p>
-        <label>Your name<input value={name} onChange={e => setName(e.target.value)} /></label>
-        <div className="chips"><button onClick={async () => { saveName() }}>Save name</button>
-          <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>Use {theme === 'light' ? 'dark' : 'light'} mode</button>
-          <button onClick={exportData}>Export backup</button><label className="ghost">Import backup<input type="file" accept=".json" hidden onChange={ev => ev.target.files[0] && importData(ev.target.files[0])} /></label><button onClick={logout}>Log out</button></div></section>}
+      {tab === 'Settings' && <Settings user={user} name={name} setName={setName} saveName={saveName} theme={theme} setTheme={setTheme} exportData={exportData} importData={importData} logout={logout} rows={rows} />}
     </main></>
 }
