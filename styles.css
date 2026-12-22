@@ -53,3 +53,47 @@ nav em{font-style:normal;position:relative;z-index:1}nav i{position:relative;z-i
 .pill{position:absolute;inset:2px;border-radius:22px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 4px 10px #1f2a5222}
 @media(min-width:900px){nav{top:12px;bottom:12px;right:auto;left:12px;width:170px;display:flex;flex-direction:column;gap:4px;padding:12px}nav button{display:flex;gap:10px;font-size:14px;padding:12px;justify-content:flex-start}body{padding-left:190px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes flick{50%{transform:scale(.8,1.2) translateY(-1px);opacity:.8}}
+@keyframes walk{50%{transform:translate(-50%,-62%) rotate(6deg)}}
+.rel{position:relative}.rel svg{width:100%;display:block}
+.hiker,.walker{position:absolute;font-size:26px;transform:translate(-50%,-50%);animation:walk .8s ease-in-out infinite}
+.cakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+.cake{text-align:center;display:grid;gap:2px;cursor:pointer}.cake svg{width:80px;margin:auto}.cake strong{color:#e0409a}
+.flame{fill:#ffb02e;transform-box:fill-box;transform-origin:bottom;animation:flick .6s ease-in-out infinite}
+.reading{display:flex;gap:14px;align-items:center}
+.cover{width:96px;height:130px;flex:none;border-radius:8px 16px 16px 8px;background:linear-gradient(150deg,#ffb3d9,#b8a0f0);display:grid;place-content:center;text-align:center;font-size:34px;box-shadow:4px 6px 0 #5a2a7a33;padding:6px}
+.cover span{font:600 12px Fredoka;color:#fff}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.pix{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:2px;width:max-content}.pix i{border-radius:3px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));gap:8px}
+.wd{background:#ffffff70;border-radius:16px;padding:8px;display:grid;gap:4px;align-content:start;min-height:90px}
+.chip{background:var(--b);border-radius:10px;padding:3px 6px;font-size:11px;overflow-wrap:anywhere}.chip.done{opacity:.5;text-decoration:line-through}
+.center{display:flex;justify-content:center;text-align:center}.center .ring{width:150px;height:150px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{left:-15%}to{left:110%}}
+@keyframes fly{to{left:110%}}
+.scene{position:relative;height:180px;padding:0;overflow:hidden;background:linear-gradient(#bfe3ff,#eaf7ff)}
+[data-theme=dark] .scene{background:linear-gradient(#1b2b52,#2a3f6e)}
+.sun{position:absolute;top:10px;right:16px;font-size:38px;animation:spin 20s linear infinite}
+.cloud{position:absolute;font-size:34px;animation:drift 18s linear infinite;opacity:.9}.c1{top:20px}.c2{top:70px;animation-delay:-9s;font-size:26px}
+.bubble{position:absolute;left:14px;top:14px;max-width:52%;background:#fff;color:#1f2a52;padding:8px 12px;border-radius:16px 16px 16px 4px;font-weight:700;font-size:13px;box-shadow:0 4px 10px #1f2a5222}
+.buddy{position:absolute;right:22%;bottom:16px;width:96px;z-index:1}
+.eye{fill:#1f2a52;transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.grass{position:absolute;bottom:0;left:-10%;right:-10%;height:30px;background:#9fe3b0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.confetti{position:fixed;left:50%;bottom:130px;z-index:9;pointer-events:none;font-size:26px}.confetti span{position:absolute}
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.blk{background:linear-gradient(135deg,var(--a),var(--b));border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;cursor:grab;touch-action:none;box-shadow:0 4px 10px #1f2a5214}.blk.done{opacity:.5;text-decoration:line-through}
+.posts{display:flex;gap:12px;width:max-content}
+.post{position:relative;width:170px;padding:14px;border-radius:14px;border:2px dashed #8886;display:grid;gap:4px;overflow:hidden;color:#1f2a52}.post b{margin-top:22px}
+.plane{position:absolute;top:6px;left:-30px;animation:fly 6s linear infinite}.stamp{position:absolute;top:6px;right:10px;font-size:22px;transform:rotate(12deg)}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-60px);opacity:0}}
+.jar div::after{content:'';position:absolute;left:20%;bottom:6px;width:6px;height:6px;border-radius:50%;background:#fffa;animation:rise 3s linear infinite;box-shadow:30px -10px 0 #fff8,50px 5px 0 #fff7}
+.coin{position:absolute;top:0;left:36%;font-style:normal;font-size:22px;z-index:2}
+.cover{position:relative;perspective:400px}.page{position:absolute;right:0;top:8%;bottom:8%;width:50%;background:#fff;border-radius:0 8px 8px 0;transform-origin:left}
+.shelf{display:flex;align-items:flex-end;gap:6px;padding:10px 10px 0;border-bottom:10px solid #c9965e;border-radius:6px;overflow-x:auto;min-height:150px}
+.spine{position:relative;width:34px;border-radius:6px 6px 2px 2px;overflow:hidden;flex:none;display:flex;justify-content:center;color:#1f2a52}
+.spine span{writing-mode:vertical-rl;font:600 12px Fredoka;padding:8px 0;position:relative;z-index:1;overflow:hidden;max-height:100%}
+.spine i{position:absolute;bottom:0;left:0;right:0;background:#ffffff80}
+.me{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:10px;font-weight:700;cursor:pointer}
+.me span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd966,#ff9ed0);color:#1f2a52;font-family:Fredoka}
