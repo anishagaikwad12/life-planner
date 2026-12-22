@@ -198,7 +198,7 @@ function TodayJournal({ rows, save }) {
     <label>Reflection<textarea value={f.reflection} onChange={ev => setF({ ...f, reflection: ev.target.value })} placeholder="How was my day?" /></label>
     <div className="chips" style={{ marginTop: 10 }}><button onClick={async () => { await save('entry', { ...(r?.data || {}), date: day(), title: 'Daily journal', ...f }, r?.id); setOk(true); setTimeout(() => setOk(false), 1800) }}>Save today's page</button>{ok && <motion.b initial={{ scale: 0 }} animate={{ scale: 1 }}>✅ Saved!</motion.b>}</div></section>
 }
-function Settings({ user, name, setName, saveName, theme, setTheme, exportData, importData, logout, rows }) {
+function SettingsPage({ user, name, setName, saveName, theme, setTheme, exportData, importData, logout, rows }) {
   const [saved, setSaved] = useState(false), dark = theme === 'dark', n = k => rows.filter(r => r.kind === k).length
   const stats = [['✅', rows.filter(r => r.kind === 'task' && r.data.done).length, 'tasks done'], ['🌷', n('focus'), 'flowers'], ['📔', n('entry'), 'journal pages'], ['🫙', n('jar'), 'jars']]
   const fade = i => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * .08 } })
@@ -316,6 +316,6 @@ export default function App() {
       {tab === 'Money' && <><Money rows={rows} /><JarsView rows={rows} save={save} /></>}
       <div hidden={tab !== 'Journal'}><Focus rows={rows} save={save} /></div>
       {(LISTS[tab] || []).map(([k, t, s]) => <List key={k} kind={k} title={t} spec={s} rows={rows} save={save} remove={remove} celebrate={() => setBoom(b => b + 1)} />)}
-      {tab === 'Settings' && <Settings user={user} name={name} setName={setName} saveName={saveName} theme={theme} setTheme={setTheme} exportData={exportData} importData={importData} logout={logout} rows={rows} />}
+      {tab === 'Settings' && <SettingsPage user={user} name={name} setName={setName} saveName={saveName} theme={theme} setTheme={setTheme} exportData={exportData} importData={importData} logout={logout} rows={rows} />}
     </main></>
 }
