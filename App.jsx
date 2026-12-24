@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, Reorder, useAnimation } from 'framer-motion'
-import { Wallet, Sun, ListTodo, CalendarDays, Droplets, Target, Image as ImageIcon, ClipboardCheck, Flower2, Home, Plane, Repeat, StickyNote, Gift, Settings, Menu, Wallet } from 'lucide-react'
+import { Wallet, Sun, ListTodo, CalendarDays, Droplets, Target, Image as ImageIcon, ClipboardCheck, Flower2, Home, Plane, Repeat, StickyNote, Gift, Settings, Menu } from 'lucide-react'
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 const LS = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
@@ -293,7 +293,7 @@ function WishDreams({ rows, save, remove, celebrate }) {
     <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
       {tab === 'Wishlist' ? <section className="card"><h2>🛍️ Wishlist</h2><div className="stats"><div><span>💰</span><b>₹{total}</b><small>total value</small></div><div><span>🕒</span><b>{w.length - bought}</b><small>pending (₹{pend})</small></div><div><span>🎁</span><b>{bought}</b><small>purchased</small></div></div></section>
         : <section className="card prof"><Ring value={pct} /><div><h2 style={{ margin: 0 }}>🌠 Dreams</h2><small>{dd} done, {dr.length - dd} to go</small>{lists.map(l => { const a = dr.filter(r => r.data.list === l); return <small key={l}>{l}: {a.filter(r => r.data.done).length}/{a.length}</small> })}</div></section>}
-      {tab === 'Wishlist' && {tab === 'Wishlist' && <section className="card"><h2>🖼️ Scrapbook</h2>{imgs.length ? <div className="collage">{imgs.map(r => <motion.div key={r.id} whileHover={{ rotate: -2, scale: 1.05 }}><img src={r.data.photo || r.data.image} alt={r.data.title} /><span>{r.data.done ? '✔️' : r.data.fav ? '❤️' : ''}</span></motion.div>)}</div> : <p className="muted">Add an image to an item to start your scrapbook ✨</p>}</section>}}
+      {tab === 'Wishlist' && <section className="card"><h2>🖼️ Scrapbook</h2>{imgs.length ? <div className="collage">{imgs.map(r => <motion.div key={r.id} whileHover={{ rotate: -2, scale: 1.05 }}><img src={r.data.photo || r.data.image} alt={r.data.title} /><span>{r.data.done ? '✔️' : r.data.fav ? '❤️' : ''}</span></motion.div>)}</div> : <p className="muted">Add an image to an item to start your scrapbook ✨</p>}</section>}
       {tab === 'Wishlist' ? <List kind="wish" title="Wishlist items" spec="title desc category:Fashion|Beauty|Technology|Books|Accessories|Home|Travel|Other price:number url:url priority:Low|Medium|High image:image note:long" rows={rows} save={save} remove={remove} celebrate={celebrate} />
         : <List kind="dream" title="Bucket list (tick when completed)" spec="title" rows={rows} save={save} remove={remove} celebrate={celebrate} />}</motion.div></>
 }
