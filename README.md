@@ -95,7 +95,7 @@ Life Planner is designed to provide a smooth experience across different screen 
 
 **Try Life Planner here:**
 
-https://life-planner-orpin-eight.vercel.app
+https://life-planner-orpin-eight.vercel.app/
 
 ## 💻 Getting Started
 
