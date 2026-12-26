@@ -1,16 +1,16 @@
-✨ Life Planner – Your Personal Life Management Dashboard
+# ✨ Life Planner – Your Personal Life Management Dashboard
 
 A beautiful, modern, and interactive Life Planner designed to help you organize your daily life, manage your finances, track your goals, and turn your dreams into reality.
 
 Life Planner brings productivity, personal growth, financial planning, and dream tracking together in one place with a premium user interface, smooth animations, and an elegant design.
 
-🌸 Overview
+## 🌸 Overview
 
 Life Planner is an all-in-one personal planning web application that helps you manage your everyday activities while keeping track of your long-term goals and financial progress.
 
 Whether you want to organize your schedule, build better habits, save money, plan your future purchases, or achieve your biggest dreams, Life Planner gives you one organized space to do it all.
 
-🚀 Features
+## 🚀 Features
 
 ### 📊 1. Dashboard
 - Personalized dashboard.
@@ -95,7 +95,7 @@ Life Planner is designed to provide a smooth experience across different screen 
 
 **Try Life Planner here:**
 
-https://life-planner-orpin-eight.vercel.app/
+https://life-planner-orpin-eight.vercel.app
 
 ## 💻 Getting Started
 
