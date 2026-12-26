@@ -416,29 +416,37 @@ function SleepDial({ rows, save }) {
 }
 
 function Auth({ onLogin }) {
-  const [mode, setMode] = useState('Log in'), [email, setEmail] = useState(''), [password, setPw] = useState(''), [nm, setNm] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState('Log in'), [email, setEmail] = useState(''), [password, setPw] = useState(''), [nm, setNm] = useState(''), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false), [keep, setKeep] = useState(false)
   const go = async ev => {
     ev.preventDefault(); setBusy(true); setMsg('')
     const id = email.trim().toLowerCase(), users = LS('lp:users') || {}
     if (mode === 'Forgot password') setMsg('Passwords cannot be emailed without a server. Create a new account, then use Settings → Import backup.')
     else if (mode === 'Sign up') {
-      if (users[id]) setMsg('That email already has an account on this device.')
-      else { const salt = crypto.randomUUID(); users[id] = { salt, hash: await hash(password, salt), name: nm.trim() }; put('lp:users', users); onLogin(id) }
+      if (users[id]) setMsg('That email already has an account on this device. Try logging in.')
+      else { const salt = crypto.randomUUID(); users[id] = { salt, hash: await hash(password, salt), name: nm.trim() }; put('lp:users', users); onLogin(id, keep) }
     } else if (!users[id] || users[id].hash !== await hash(password, users[id].salt)) setMsg('Wrong email or password.')
-    else onLogin(id)
+    else onLogin(id, keep)
     setBusy(false)
   }
-  return <main><form className="card auth" onSubmit={go}><h1>Life Planner</h1>
-    <input type="email" required placeholder="Email" value={email} onChange={ev => setEmail(ev.target.value)} />
-    {mode === 'Sign up' && <input required placeholder="Your name" value={nm} onChange={ev => setNm(ev.target.value)} />}
-    {mode !== 'Forgot password' && <input type="password" required minLength="6" placeholder="Password" value={password} onChange={ev => setPw(ev.target.value)} />}
-    <button disabled={busy}>{busy ? 'Please wait…' : mode}</button><p role="status">{msg}</p>
-    {['Log in', 'Sign up', 'Forgot password'].filter(x => x !== mode).map(x => <button type="button" className="ghost" key={x} onClick={() => setMode(x)}>{x}</button>)}
-  </form></main>
+  const fl = [['🌸', 8, 10, 0], ['✨', 82, 8, 1], ['💧', 12, 78, 2], ['🌷', 86, 70, .5], ['📔', 70, 88, 1.5], ['☁️', 20, 28, 2.5], ['🌼', 90, 38, 3]]
+  return <div className="authwrap">
+    {fl.map(([e, x, y, d], i) => <span key={i} className="fl" style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }}>{e}</span>)}
+    <motion.form className="authcard" onSubmit={go} initial={{ opacity: 0, y: 30, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }}>
+      <motion.div className="logo" animate={{ y: [0, -8, 0], rotate: [0, 6, -6, 0] }} transition={{ repeat: Infinity, duration: 3.5 }}>🌸</motion.div>
+      <h1>Life Planner</h1><p className="tagline">{mode === 'Sign up' ? 'Create your private planner' : mode === 'Forgot password' ? 'Forgot your password?' : 'Welcome back! Plan, track and bloom ✨'}</p>
+      {mode !== 'Forgot password' && <div className="segs">{['Log in', 'Sign up'].map(x => <button type="button" key={x} className={'seg' + (mode === x ? ' on' : '')} onClick={() => { setMode(x); setMsg('') }}>{mode === x && <motion.span layoutId="seg" className="segpill" />}<em>{x}</em></button>)}</div>}
+      {mode === 'Sign up' && <label>Your name<input required value={nm} onChange={e => setNm(e.target.value)} placeholder="Anisha" autoComplete="name" /></label>}
+      <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
+      {mode !== 'Forgot password' && <label>Password<span className="pw"><input type={show ? 'text' : 'password'} required minLength="6" value={password} onChange={e => setPw(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === 'Sign up' ? 'new-password' : 'current-password'} /><button type="button" className="ghost" onClick={() => setShow(!show)} aria-label="Show or hide password">{show ? '🙈' : '👁️'}</button></span></label>}
+      {mode !== 'Forgot password' && <label className="keep"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} /> Keep me signed in on this phone</label>}
+      <motion.button whileTap={{ scale: .96 }} className="go" disabled={busy}>{busy ? 'Please wait…' : mode === 'Forgot password' ? 'Show help' : mode === 'Sign up' ? 'Create my planner 🌷' : 'Log in 🌸'}</motion.button>
+      {msg && <motion.p role="status" className="amsg" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>{msg}</motion.p>}
+      <button type="button" className="ghost" onClick={() => { setMode(mode === 'Forgot password' ? 'Log in' : 'Forgot password'); setMsg('') }}>{mode === 'Forgot password' ? '← Back to log in' : 'Forgot password?'}</button>
+    </motion.form></div>
 }
 
 export default function App() {
-  const [user, setUser] = useState(LS('lp:session'))
+  const [user, setUser] = useState(() => { try { return JSON.parse(sessionStorage.getItem('lp:session')) || (localStorage.getItem('lp:keep') ? LS('lp:session') : null) } catch { return null } })
   const [boom, setBoom] = useState(0), [rows, setRows] = useState([]), [tab, setTab] = useState('Today'), [error, setError] = useState(''), [name, setName] = useState('')
   const [menu, setMenu] = useState(false)
   const [prefs, setPrefsRaw] = useState(() => ({ theme: 'pink', dark: false, accent: '', bg: 'soft', ...(LS('lp:prefs') || {}) }))
@@ -452,8 +460,8 @@ export default function App() {
   }
   const remove = async id => commit(r => r.filter(x => x.id !== id))
   const celebrate = () => setBoom(b => b + 1)
-  const login = id => { put('lp:session', id); setUser(id) }
-  const logout = () => { localStorage.removeItem('lp:session'); setUser(null) }
+  const login = (id, keep) => { sessionStorage.setItem('lp:session', JSON.stringify(id)); if (keep) { put('lp:session', id); localStorage.setItem('lp:keep', '1') } else { localStorage.removeItem('lp:session'); localStorage.removeItem('lp:keep') } setUser(id) }
+  const logout = () => { sessionStorage.removeItem('lp:session'); localStorage.removeItem('lp:session'); localStorage.removeItem('lp:keep'); setUser(null) }
   const saveName = () => { const u = LS('lp:users'); u[user].name = name; put('lp:users', u) }
   const exportData = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(ref.current)])); a.download = 'life-planner-backup.json'; a.click() }
   const importData = async f => { try { const d = JSON.parse(await f.text()); if (!Array.isArray(d)) throw 0; commit(() => d) } catch { setError('That file is not a Life Planner backup.') } }
