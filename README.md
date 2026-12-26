@@ -1,10 +1,10 @@
-###✨ Life Planner – Your Personal Life Management Dashboard
+✨ Life Planner – Your Personal Life Management Dashboard
 
 A beautiful, modern, and interactive Life Planner designed to help you organize your daily life, manage your finances, track your goals, and turn your dreams into reality.
 
 Life Planner brings productivity, personal growth, financial planning, and dream tracking together in one place with a premium user interface, smooth animations, and an elegant design.
 
-###🌸 Overview
+🌸 Overview
 
 Life Planner is an all-in-one personal planning web application that helps you manage your everyday activities while keeping track of your long-term goals and financial progress.
 
