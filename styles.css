@@ -176,3 +176,11 @@ main{padding:64px 14px 60px}
 .authcard .keep{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400}.authcard .keep input{width:20px;height:20px;padding:0}
 .go{font-size:16px;padding:14px;background:linear-gradient(135deg,var(--acc),var(--p));color:#fff}
 .amsg{margin:0;padding:10px;border-radius:14px;background:var(--a);font-size:13px}
+.authcard{grid-template-columns:minmax(0,1fr)!important}
+.authcard>*{min-width:0}
+.authcard input:not([type=checkbox]){width:100%}
+.authcard .pw input{flex:1;width:auto;min-width:0}
+.authcard .pw .ghost{flex:none;font-size:20px;padding:6px}
+.authcard .keep{justify-content:flex-start}.authcard .keep input{flex:none}
+.authcard .go{width:100%}
+.authcard h1{font-size:30px}
